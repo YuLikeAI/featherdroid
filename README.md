@@ -371,6 +371,16 @@ Everything lives in [`docs/`](docs/):
 
 ---
 
+## Support
+
+No donation links — just the useful kind of support:
+
+- ⭐ **Star** the repository if it saved you time.
+- 🐛 **Open an issue** if something breaks. The reports I got while fixing this
+  project's own failures are exactly why `docs/` documents the dead ends too.
+
+---
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
