@@ -1,0 +1,7 @@
+# Rust build output
+/target/
+
+# Windows / editor cruft
+Thumbs.db
+Desktop.ini
+*.tmp

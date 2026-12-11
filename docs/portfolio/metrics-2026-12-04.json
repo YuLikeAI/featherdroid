@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-04",
+  "host": {
+    "model": "Lenovo G580 (20157)",
+    "cpu": "Intel Core i5-3210M, 2C/4T",
+    "ram_gb": 5.85,
+    "os": "Windows 10 Pro 19045",
+    "os_install_date": "2026-12-03T18:24:08",
+    "hypervisor_present": true,
+    "whpx_feature": "Enabled",
+    "hyperv_all": "Disabled",
+    "virtual_machine_platform": "Disabled",
+    "whpx": {
+      "WinHvPlatform.dll": "10.0.19041.3636",
+      "vid.dll": "10.0.19041.4522",
+      "hvix64.exe": "10.0.19041.3803"
+    }
+  },
+  "emulator": {
+    "qemu_working": "9.2.0 (v9.2.0-12071-g3dd0aeb44b)",
+    "qemu_broken": "11.1.90 (v11.2.0-rc0-12131-gc96bb3027c-dirty)",
+    "accel": "whpx",
+    "flags": [
+      "-machine kernel-irqchip=off",
+      "-cpu qemu64"
+    ],
+    "guest": {
+      "ram_mb": 1024,
+      "vcpus": 2
+    }
+  },
+  "failure_modes": [
+    {
+      "config": "qemu 11.1.90 + whpx,thread=multi",
+      "result": "exit 1: Property 'whpx-accel.thread' not found"
+    },
+    {
+      "config": "qemu 11.1.90 + whpx",
+      "result": "crash 0xC0000005: missing WHvGetVirtualProcessorCpuidOutput in WinHvPlatform.dll"
+    },
+    {
+      "config": "qemu 9.2.0 + whpx + -cpu max",
+      "result": "WHPX: Unexpected VP exit code 4"
+    },
+    {
+      "config": "qemu 9.2.0 + whpx + default kernel irqchip",
+      "result": "guest timer frozen, injection failed MSI lost"
+    }
+  ],
+  "benchmark_first_graphics": {
+    "metric": "seconds from QEMU launch to first Android graphics",
+    "runs": 3,
+    "android_image": "android-x86-4.4-r5.iso",
+    "guest": {
+      "ram_mb": 1024,
+      "vcpus": 2
+    },
+    "whpx": {
+      "values_s": [
+        25.7,
+        23.1,
+        23.1
+      ],
+      "median_s": 23.1,
+      "min_s": 23.1,
+      "max_s": 25.7,
+      "rss_mb": [
+        630.5,
+        712.5,
+        720.5
+      ],
+      "rss_median_mb": 712.5,
+      "avg_cpu_pct": [
+        24.4,
+        26.5,
+        26.0
+      ],
+      "avg_cpu_median_pct": 26.0
+    },
+    "tcg": {
+      "values_s": [
+        76.2,
+        72.4,
+        69.7
+      ],
+      "median_s": 72.4,
+      "min_s": 69.7,
+      "max_s": 76.2,
+      "rss_mb": [
+        630.0,
+        598.3,
+        606.7
+      ],
+      "rss_median_mb": 606.7,
+      "avg_cpu_pct": [
+        30.9,
+        31.7,
+        31.8
+      ],
+      "avg_cpu_median_pct": 31.7
+    },
+    "ratio_median": 3.13
+  },
+  "not_measured": {
+    "time_to_desktop": "not verified in either mode; live ISO setup wizard blocks the launcher",
+    "android9_launcher": "not reached; boot logo at ~75 s, still logo at 5 min (1024 MB, qemu64)",
+    "plan": "installed image with provisioned data (next stage)"
+  }
+}
