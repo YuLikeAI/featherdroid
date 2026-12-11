@@ -102,6 +102,10 @@ Low-end machines get sane defaults instead of a one-size-fits-all config:
 | `balanced` | 2048 MB | 4 | 1280×720 | WHPX |
 | `fast` | 4096 MB | 8 | 1920×1080 | WHPX + Vulkan |
 
+Measured guidance for this class of machine: **Android 4.4 runs comfortably at 512 MB
+with 1 vCPU** under WHPX (554 MB host RSS), while **Android 9 needs 768 MB or more** —
+below that it stalls on the boot animation.
+
 The `potato` profile exists specifically because the target audience includes
 machines with **no usable GPU and no virtualization** — QEMU's TCG backend
 emulates everything in software.
@@ -132,11 +136,24 @@ RAM, Windows 10 Pro 19045. Guest 1024 MB / 2 vCPU unless noted.
 | 640 MB | no | — (boot animation) | 688 MB |
 | 512 MB | no | — (boot animation) | 559 MB |
 
+**Time to the launcher** on the *installed* Android 4.4-r5 image (setup wizard completed
+once, so every boot lands on the home screen). 3 runs, median:
+
+| Guest RAM | Reached launcher | Time to launcher | Host RSS after 60 s |
+|---|---|---|---|
+| 1024 MB | yes | 119.2 s | 1064 MB |
+| 768 MB | yes | **106.0 s** | 808 MB |
+| 640 MB | yes | 116.9 s | 681 MB |
+| 512 MB | yes | **104.6 s** | **554 MB** |
+
+512 MB is the sweet spot for 4.4: fastest and lightest. For 9.0 the floor is between
+512 and 768 MB — at 640 and below it never leaves the boot animation.
+
 **Read the numbers honestly.** "First frame" is *not* "usable desktop". RSS is
 the **host** working set of the QEMU process, not guest memory — WHPX uses *more*
-host RAM, not less, because the hypervisor keeps its own structures. Android 4.4
-on an installed image boots under TCG only (very slowly); under WHPX it
-reset-loops on this host, and that negative result is documented too.
+host RAM, not less, because the hypervisor keeps its own structures. The 4.4 and
+9.0 rows are measured on different vCPU counts (4.4 panics on 2 vCPUs under WHPX:
+`IO-APIC + timer doesn't work`), so compare them within a column, not across.
 
 Full protocols (methods, raw runs, failure modes):
 
