@@ -214,6 +214,9 @@ cargo build --release
 > living under e.g. `D:\Documents\Проект по умолчанию\` will fail at link time
 > unless the target directory is redirected.
 
+Prebuilt Windows x86_64 binary (no toolchain needed):
+**[Releases](https://github.com/YuLikeAI/featherdroid/releases)**.
+
 ---
 
 ## Current status

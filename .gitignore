@@ -1,6 +1,9 @@
 # Rust build output
 /target/
 
+# Built binary — published as a GitHub Release, not tracked in the repo
+/*.exe
+
 # Windows / editor cruft
 Thumbs.db
 Desktop.ini
