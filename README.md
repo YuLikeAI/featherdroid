@@ -43,12 +43,18 @@ surface.
 The headline constraint is a **≤ 500 MiB host RAM budget** for the emulator's
 own footprint, enforced and reported rather than claimed.
 
+![Android-x86 running under Featherdroid — app drawer](docs/android-home-screen.png)
+
+> Runs Android-x86 on a 2013 dual-core laptop. Hardware acceleration (WHPX) is
+> restored and measured — including what did *not* work. See [Results](#results)
+> and [`docs/`](docs/).
+
 ---
 
 ## The module system
 
 Everything optional is a checkbox. `featherdroid modules` renders the live
-state:
+state (sample output):
 
 ```
 Modules (checkboxes)
@@ -99,6 +105,47 @@ Low-end machines get sane defaults instead of a one-size-fits-all config:
 The `potato` profile exists specifically because the target audience includes
 machines with **no usable GPU and no virtualization** — QEMU's TCG backend
 emulates everything in software.
+
+---
+
+## Results
+
+Reference machine: Lenovo G580, Intel Core i5-3210M (2C/4T, Ivy Bridge), 5.85 GB
+RAM, Windows 10 Pro 19045. Guest 1024 MB / 2 vCPU unless noted.
+
+**Time from launch to the first Android graphics frame** (3 runs, median):
+
+| Accelerator | First frame | QEMU host RSS | Configuration |
+|---|---|---|---|
+| WHPX (hardware) | **23.1 s** | 712.5 MB | QEMU 9.2.0, `-accel whpx`, `-machine kernel-irqchip=off`, `-cpu qemu64` |
+| TCG (software) | **72.4 s** | 606.7 MB | the `potato` / no-hypervisor path |
+
+→ **3.13× faster** to the first frame under WHPX.
+
+**Time to the first UI screen** on the *installed* Android 9.0-r2 image
+(setup wizard; the launcher follows it). 3 runs, median:
+
+| Guest RAM | Reached UI | Time to UI | Host RSS after 60 s |
+|---|---|---|---|
+| 1024 MB | yes | **61.4 s** | 1071 MB |
+| 768 MB | yes | **75.8 s** | 815 MB |
+| 640 MB | no | — (boot animation) | 688 MB |
+| 512 MB | no | — (boot animation) | 559 MB |
+
+**Read the numbers honestly.** "First frame" is *not* "usable desktop". RSS is
+the **host** working set of the QEMU process, not guest memory — WHPX uses *more*
+host RAM, not less, because the hypervisor keeps its own structures. Android 4.4
+on an installed image boots under TCG only (very slowly); under WHPX it
+reset-loops on this host, and that negative result is documented too.
+
+Full protocols (methods, raw runs, failure modes):
+
+- [Diagnostic report — acceleration](docs/portfolio/diagnostic-report-2026-12-04.md)
+- [Installed-image boot matrix](docs/android-boot-matrix-2026-12-10.md)
+- [Host RAM vs guest `-m`](docs/ram-measurements.md)
+- [WHPX working configuration](docs/whpx-working-2026-12-04.md)
+- [Why DISM could not restore Hyper-V](docs/hypervisor-restore-attempt.md)
+- [Windows TCG vs Linux KVM](docs/kvm-test-ubuntu.md)
 
 ---
 
@@ -183,15 +230,16 @@ Implemented:
 - [x] WHPX probe that actually loads `WinHvPlatform.dll` (not just BIOS flags)
 - [x] Release build at ~1 MB
 
-Verified end-to-end on a 2013 Core i5-3210M / 6 GB / no hypervisor:
+Verified end-to-end on a 2013 Core i5-3210M / 6 GB (hypervisor restored
+2026-12-03; before that repair only TCG was possible):
 
-- QEMU 11.1.90 launches from the synthesized command line
+- QEMU 9.2.0 launches from the synthesized command line
 - Android-x86 bootloader finds the image (`/dev/sr0`)
 - Kernel boots, `system.sfs` mounts (`EXT4-fs (loop1): mounted filesystem`)
-- Android framework reaches the audit stage; SurfaceFlinger renders the
-  boot animation
-- **Boots all the way to a usable Android desktop** — see
-  `docs/android-lock-screen.png` and `docs/android-home-screen.png`
+- Android framework comes up: `zygote`, `system_server` and
+  `com.android.launcher3` run, `sys.boot_completed=1`
+- **Boots to a usable Android desktop** under TCG, and to the launcher under
+  WHPX — see `docs/android-lock-screen.png` and `docs/android-home-screen.png`
   (lock screen, then the full app drawer: Browser, Gmail, Play Store,
   Settings, Terminal Emulator, …)
 
@@ -304,6 +352,22 @@ unusable out of the box:
 
 ---
 
+## Documentation
+
+Everything lives in [`docs/`](docs/):
+
+| Document | What it covers |
+|---|---|
+| [portfolio/diagnostic-report-2026-12-04.md](docs/portfolio/diagnostic-report-2026-12-04.md) | Why the emulator was TCG-only, and what actually fixed it |
+| [portfolio/metrics-2026-12-04.json](docs/portfolio/metrics-2026-12-04.json) | Raw runs, medians, failure modes |
+| [hypervisor-restore-attempt.md](docs/hypervisor-restore-attempt.md) | The DISM attempt that did **not** restore Hyper-V |
+| [android-boot-matrix-2026-12-10.md](docs/android-boot-matrix-2026-12-10.md) | Installed-image boot matrix (RAM levels, medians) |
+| [ram-measurements.md](docs/ram-measurements.md) | Host RAM vs guest `-m` under TCG |
+| [whpx-working-2026-12-04.md](docs/whpx-working-2026-12-04.md) | The exact working WHPX configuration |
+| [kvm-test-ubuntu.md](docs/kvm-test-ubuntu.md) | Same hardware under Linux/KVM (Live USB) |
+
+---
+
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
