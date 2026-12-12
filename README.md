@@ -102,9 +102,10 @@ Low-end machines get sane defaults instead of a one-size-fits-all config:
 | `balanced` | 2048 MB | 4 | 1280×720 | WHPX |
 | `fast` | 4096 MB | 8 | 1920×1080 | WHPX + Vulkan |
 
-Measured guidance for this class of machine: **Android 4.4 runs comfortably at 512 MB
-with 1 vCPU** under WHPX (554 MB host RSS), while **Android 9 needs 768 MB or more** —
-below that it stalls on the boot animation.
+Measured guidance for this class of machine: **Android 4.4 → `-smp 1`** (2 vCPUs make its
+kernel panic: `IO-APIC + timer doesn't work`), **Android 9 → `-smp 2` and ≥768 MB** (on one
+vCPU it never finishes the boot at 768 MB). 4.4 at 512 MB / 1 vCPU is the lightest working
+configuration: 554 MB host RSS.
 
 The `potato` profile exists specifically because the target audience includes
 machines with **no usable GPU and no virtualization** — QEMU's TCG backend
@@ -146,8 +147,9 @@ once, so every boot lands on the home screen). 3 runs, median:
 | 640 MB | yes | 116.9 s | 681 MB |
 | 512 MB | yes | **104.6 s** | **554 MB** |
 
-512 MB is the sweet spot for 4.4: fastest and lightest. For 9.0 the floor is between
-512 and 768 MB — at 640 and below it never leaves the boot animation.
+512 MB is the sweet spot for 4.4: fastest and lightest. For 9.0 the floor is **768 MB** —
+at 640 MB it does not merely boot slowly, it cycles (boot animation → black → reboot);
+a 15-minute run never reached the UI.
 
 **Read the numbers honestly.** "First frame" is *not* "usable desktop". RSS is
 the **host** working set of the QEMU process, not guest memory — WHPX uses *more*
