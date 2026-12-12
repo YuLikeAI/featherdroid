@@ -68,6 +68,10 @@ pub struct Config {
     pub image_path: PathBuf,
     /// Hardware profile name, see `crate::profile`.
     pub profile: String,
+    /// Which Android release the image holds ("android4.4" / "android9.0").
+    /// Empty means "guess from the image file name".
+    #[serde(default)]
+    pub guest: String,
     /// Guest RAM in MiB.
     pub memory_mb: u64,
     /// Virtual CPU count exposed to the guest.
@@ -91,6 +95,7 @@ impl Config {
             image_path: data_root.join("images").join("android-x86.qcow2"),
             data_root,
             profile: "low-end".into(),
+            guest: String::new(),
             memory_mb: 1024,
             cpus: 2,
             width: 1280,

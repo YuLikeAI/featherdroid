@@ -10,6 +10,8 @@ pub struct Profile {
     pub id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
+    /// Android release this profile targets, e.g. "android4.4". Empty = generic.
+    pub guest: &'static str,
     /// Guest RAM in MiB.
     pub memory_mb: u64,
     pub cpus: u32,
@@ -34,6 +36,7 @@ static PROFILES: [Profile; 6] = [
         id: "potato",
         name: "Potato",
         description: "No VT, no GPU. Software everything. Boots, slowly.",
+        guest: "",
         memory_mb: 768,
         cpus: 1,
         width: 960,
@@ -46,6 +49,7 @@ static PROFILES: [Profile; 6] = [
         id: "low-end",
         name: "Low-end",
         description: "2 cores, iGPU, 4-8 GB RAM. The default target.",
+        guest: "",
         memory_mb: 1024,
         cpus: 2,
         width: 1280,
@@ -61,6 +65,7 @@ static PROFILES: [Profile; 6] = [
         id: "android44",
         name: "Android 4.4 (measured)",
         description: "Best measured config for Android-x86 4.4: 1 vCPU, 512 MiB, WHPX. 104.6 s to launcher, 554 MB host RSS.",
+        guest: "android4.4",
         memory_mb: 512,
         cpus: 1,
         width: 800,
@@ -73,6 +78,7 @@ static PROFILES: [Profile; 6] = [
         id: "android9",
         name: "Android 9.0 (measured)",
         description: "Best measured config for Android-x86 9.0: 2 vCPU, 1024 MiB, WHPX. 61.4 s to launcher, 1071 MB host RSS. 768 MiB is the edge; 640 MiB never boots.",
+        guest: "android9.0",
         memory_mb: 1024,
         cpus: 2,
         width: 1024,
@@ -85,6 +91,7 @@ static PROFILES: [Profile; 6] = [
         id: "balanced",
         name: "Balanced",
         description: "VT-x available, dedicated GPU. WHPX + OpenGL ES.",
+        guest: "",
         memory_mb: 2048,
         cpus: 4,
         width: 1280,
@@ -97,6 +104,7 @@ static PROFILES: [Profile; 6] = [
         id: "fast",
         name: "Fast",
         description: "Modern CPU + Vulkan GPU. WHPX + gfxstream.",
+        guest: "",
         memory_mb: 4096,
         cpus: 8,
         width: 1920,
@@ -111,6 +119,7 @@ impl Profile {
     /// Apply this profile's tuning onto a config.
     pub fn apply(&self, cfg: &mut crate::config::Config) {
         cfg.profile = self.id.to_string();
+        cfg.guest = self.guest.to_string();
         cfg.memory_mb = self.memory_mb;
         cfg.cpus = self.cpus;
         cfg.width = self.width;

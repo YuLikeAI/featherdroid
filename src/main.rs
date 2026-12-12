@@ -7,6 +7,7 @@
 mod budget;
 mod components;
 mod config;
+mod guest;
 mod modules;
 mod profile;
 mod qemu;
@@ -310,6 +311,18 @@ fn cmd_run() -> Result<()> {
         );
     }
 
+    let checks = guest::issues(&cfg);
+    for (_, msg) in checks.iter().filter(|(fatal, _)| !*fatal) {
+        eprintln!("{} {}", "warning:".yellow().bold(), msg);
+    }
+    let fatal: Vec<&String> = checks.iter().filter(|(fatal, _)| *fatal).map(|(_, m)| m).collect();
+    if !fatal.is_empty() {
+        for msg in &fatal {
+            eprintln!("{} {}", "error:".red().bold(), msg);
+        }
+        bail!("refusing to start: the configuration above is known-broken");
+    }
+
     let pid = qemu::spawn(&cfg)?;
     println!(
         "{} emulator started (pid {pid})",
@@ -362,6 +375,8 @@ fn cmd_status() -> Result<()> {
     println!("{}", "Featherdroid status".bold());
     println!("  data root : {}", cfg.data_root.display());
     println!("  profile   : {}", cfg.profile);
+    println!("  image     : {}", cfg.image_path.display());
+    println!("  image os  : {}", guest::detect(&cfg).label());
     println!("  accel     : {:?}", cfg.accel);
     println!("  renderer  : {:?}", cfg.renderer);
     println!(

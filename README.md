@@ -107,6 +107,18 @@ Low-end machines get sane defaults instead of a one-size-fits-all config:
 `android44` and `android9` are not hand-tuned guesses: they are the fastest configurations
 actually measured on the reference machine (3 runs each, see [Results](#results)).
 
+### Guard rails
+
+`featherdroid run` checks the configuration against those measurements before starting:
+
+- **Android 4.4 with more than one vCPU is refused** — its 3.10 kernel panics on start
+  (`IO-APIC + timer doesn't work`), which looks like a hang.
+- Android 9.0 on one vCPU, or below 768 MB, produces a warning instead.
+- Android 4.4 above 768 MB warns that 512 MB measured faster and lighter.
+
+The guest release comes from the `guest` config field (set by the measured profiles) or is
+guessed from the image file name; a guess only ever produces a warning, never a silent change.
+
 Measured guidance for this class of machine: **Android 4.4 → `-smp 1`** (2 vCPUs make its
 kernel panic: `IO-APIC + timer doesn't work`), **Android 9 → `-smp 2` and ≥768 MB** (on one
 vCPU it never finishes the boot at 768 MB). 4.4 at 512 MB / 1 vCPU is the lightest working
