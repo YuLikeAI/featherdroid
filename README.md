@@ -99,8 +99,13 @@ Low-end machines get sane defaults instead of a one-size-fits-all config:
 |---|---|---|---|---|
 | `potato` | 768 MB | 1 | 960×540 | TCG (no VT, no GPU) |
 | `low-end` | 1024 MB | 2 | 1280×720 | TCG |
+| `android44` | **512 MB** | **1** | 800×600 | WHPX — measured best for Android 4.4 |
+| `android9` | **1024 MB** | **2** | 1024×768 | WHPX — measured best for Android 9.0 |
 | `balanced` | 2048 MB | 4 | 1280×720 | WHPX |
 | `fast` | 4096 MB | 8 | 1920×1080 | WHPX + Vulkan |
+
+`android44` and `android9` are not hand-tuned guesses: they are the fastest configurations
+actually measured on the reference machine (3 runs each, see [Results](#results)).
 
 Measured guidance for this class of machine: **Android 4.4 → `-smp 1`** (2 vCPUs make its
 kernel panic: `IO-APIC + timer doesn't work`), **Android 9 → `-smp 2` and ≥768 MB** (on one

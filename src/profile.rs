@@ -29,7 +29,7 @@ pub fn find(id: &str) -> Option<&'static Profile> {
     PROFILES.iter().find(|p| p.id == id)
 }
 
-static PROFILES: [Profile; 4] = [
+static PROFILES: [Profile; 6] = [
     Profile {
         id: "potato",
         name: "Potato",
@@ -52,6 +52,33 @@ static PROFILES: [Profile; 4] = [
         height: 720,
         dpi: 160,
         accel: crate::config::Accel::Tcg,
+        renderer: crate::config::Renderer::Gl,
+    },
+    // The two profiles below are not guesses: they are the fastest
+    // configurations actually measured on the reference machine
+    // (docs/android-boot-matrix-2026-12-10.md, 3 runs each).
+    Profile {
+        id: "android44",
+        name: "Android 4.4 (measured)",
+        description: "Best measured config for Android-x86 4.4: 1 vCPU, 512 MiB, WHPX. 104.6 s to launcher, 554 MB host RSS.",
+        memory_mb: 512,
+        cpus: 1,
+        width: 800,
+        height: 600,
+        dpi: 160,
+        accel: crate::config::Accel::Whpx,
+        renderer: crate::config::Renderer::Gl,
+    },
+    Profile {
+        id: "android9",
+        name: "Android 9.0 (measured)",
+        description: "Best measured config for Android-x86 9.0: 2 vCPU, 1024 MiB, WHPX. 61.4 s to launcher, 1071 MB host RSS. 768 MiB is the edge; 640 MiB never boots.",
+        memory_mb: 1024,
+        cpus: 2,
+        width: 1024,
+        height: 768,
+        dpi: 160,
+        accel: crate::config::Accel::Whpx,
         renderer: crate::config::Renderer::Gl,
     },
     Profile {
