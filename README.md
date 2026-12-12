@@ -127,29 +127,20 @@ RAM, Windows 10 Pro 19045. Guest 1024 MB / 2 vCPU unless noted.
 
 → **3.13× faster** to the first frame under WHPX.
 
-**Time to the first UI screen** on the *installed* Android 9.0-r2 image
-(setup wizard; the launcher follows it). 3 runs, median:
+**Time to the launcher** on the *installed* images, setup wizard disabled/provisioned once,
+so every boot lands on the home screen. 3 runs, median:
 
-| Guest RAM | Reached UI | Time to UI | Host RSS after 60 s |
-|---|---|---|---|
-| 1024 MB | yes | **61.4 s** | 1071 MB |
-| 768 MB | yes | **75.8 s** | 815 MB |
-| 640 MB | no | — (boot animation) | 688 MB |
-| 512 MB | no | — (boot animation) | 559 MB |
+| Guest RAM | Android 4.4-r5 (1 vCPU) | Android 9.0-r2 (2 vCPU) |
+|---|---|---|
+| 1024 MB | 119.2 s / 1064 MB RSS | **61.4 s** / 1071 MB RSS |
+| 768 MB | **106.0 s** / 808 MB RSS | 69.0–77.9 s (2 of 3 runs) / 815 MB RSS |
+| 640 MB | 116.9 s / 681 MB RSS | ✗ never reaches the launcher |
+| 512 MB | **104.6 s** / **554 MB RSS** | ✗ never reaches the launcher |
 
-**Time to the launcher** on the *installed* Android 4.4-r5 image (setup wizard completed
-once, so every boot lands on the home screen). 3 runs, median:
-
-| Guest RAM | Reached launcher | Time to launcher | Host RSS after 60 s |
-|---|---|---|---|
-| 1024 MB | yes | 119.2 s | 1064 MB |
-| 768 MB | yes | **106.0 s** | 808 MB |
-| 640 MB | yes | 116.9 s | 681 MB |
-| 512 MB | yes | **104.6 s** | **554 MB** |
-
-512 MB is the sweet spot for 4.4: fastest and lightest. For 9.0 the floor is **768 MB** —
-at 640 MB it does not merely boot slowly, it cycles (boot animation → black → reboot);
-a 15-minute run never reached the UI.
+Read it as: **4.4 wants little and one core; 9.0 wants a gigabyte and two cores.**
+At 768 MB the 9.0 image succeeded in two runs out of three and stalled on the boot logo in
+the third, so 768 MB is the edge, not a comfortable setting. 640 MB never gets there even
+with a 15-minute allowance — the frame trace shows a reboot cycle, not a slow boot.
 
 **Read the numbers honestly.** "First frame" is *not* "usable desktop". RSS is
 the **host** working set of the QEMU process, not guest memory — WHPX uses *more*
