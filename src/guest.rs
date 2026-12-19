@@ -80,19 +80,20 @@ pub fn issues(cfg: &Config) -> Vec<(bool, String)> {
     }
 
     match guest {
-        Android::V44 if cfg.memory_mb > 768 => out.push((
+        Android::V44 if cfg.memory_mb > 512 => out.push((
             false,
             format!(
-                "Android 4.4 was measured faster and lighter at 512 MB (104.6 s, 554 MB host RSS) \
-                 than at {} MB (119.2 s, 1064 MB). Extra RAM buys nothing here.",
+                "Android 4.4 measured best at 384 MB (59.3 s to launcher, 426 MB host RSS). \
+                 At 512 MB it took 104.6 s / 554 MB, at 1024 MB 119.2 s / 1064 MB. Extra RAM \
+                 buys nothing here (current: {} MB).",
                 cfg.memory_mb
             ),
         )),
-        Android::V44 if cfg.memory_mb < 512 => out.push((
+        Android::V44 if cfg.memory_mb < 192 => out.push((
             false,
             format!(
-                "Android 4.4 at {} MB is below the tested floor (512 MB). It may boot, but this \
-                 configuration was not measured.",
+                "Android 4.4 at {} MB is below the measured floor: at 160 MB it never reached \
+                 the launcher in 300 s; at 192 MB it did, but took 205.7 s.",
                 cfg.memory_mb
             ),
         )),
@@ -147,8 +148,23 @@ mod tests {
 
     #[test]
     fn android44_on_one_vcpu_is_clean() {
-        let issues = issues(&cfg("C:/i/android44.qcow2", 1, 512, Accel::Whpx));
+        let at512 = issues(&cfg("C:/i/android44.qcow2", 1, 512, Accel::Whpx));
+        assert!(!at512.iter().any(|(fatal, _)| *fatal));
+        let clean = issues(&cfg("C:/i/android44.qcow2", 1, 384, Accel::Whpx));
+        assert!(clean.is_empty(), "384 MB / 1 vCPU should raise nothing: {clean:?}");
+    }
+
+    #[test]
+    fn android44_above_512_warns() {
+        let issues = issues(&cfg("C:/i/android44.qcow2", 1, 1024, Accel::Whpx));
+        assert!(!issues.is_empty());
         assert!(!issues.iter().any(|(fatal, _)| *fatal));
+    }
+
+    #[test]
+    fn android44_below_floor_warns() {
+        let issues = issues(&cfg("C:/i/android44.qcow2", 1, 160, Accel::Whpx));
+        assert!(!issues.is_empty());
     }
 
     #[test]

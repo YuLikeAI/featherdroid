@@ -121,8 +121,8 @@ guessed from the image file name; a guess only ever produces a warning, never a 
 
 Measured guidance for this class of machine: **Android 4.4 → `-smp 1`** (2 vCPUs make its
 kernel panic: `IO-APIC + timer doesn't work`), **Android 9 → `-smp 2` and ≥768 MB** (on one
-vCPU it never finishes the boot at 768 MB). 4.4 at 512 MB / 1 vCPU is the lightest working
-configuration: 554 MB host RSS.
+vCPU it never finishes the boot at 768 MB). 4.4 at 384 MB / 1 vCPU is the lightest working
+configuration inside the budget: 426 MB host RSS, 59.3 s to the launcher.
 
 The `potato` profile exists specifically because the target audience includes
 machines with **no usable GPU and no virtualization** — QEMU's TCG backend
@@ -150,14 +150,24 @@ so every boot lands on the home screen. 3 runs, median:
 | Guest RAM | Android 4.4-r5 (1 vCPU) | Android 9.0-r2 (2 vCPU) |
 |---|---|---|
 | 1024 MB | 119.2 s / 1064 MB RSS | **61.4 s** / 1071 MB RSS |
-| 768 MB | **106.0 s** / 808 MB RSS | 69.0–77.9 s (2 of 3 runs) / 815 MB RSS |
+| 768 MB | 106.0 s / 808 MB RSS | 69.0–77.9 s (2 of 3 runs) / 815 MB RSS |
 | 640 MB | 116.9 s / 681 MB RSS | ✗ never reaches the launcher |
-| 512 MB | **104.6 s** / **554 MB RSS** | ✗ never reaches the launcher |
+| 512 MB | 104.6 s / 554 MB RSS | ✗ never reaches the launcher |
+| **384 MB** | **59.3 s** / **426 MB RSS** | not tested |
+| 256 MB | 72.9 s / 298 MB RSS | not tested |
+| 192 MB | 205.7 s (one run) / 230 MB RSS | not tested |
+| 160 MB | ✗ no launcher in 300 s | not tested |
 
-Read it as: **4.4 wants little and one core; 9.0 wants a gigabyte and two cores.**
+Read it as: **4.4 wants one core and ~384 MB; 9.0 wants a gigabyte and two cores.**
 At 768 MB the 9.0 image succeeded in two runs out of three and stalled on the boot logo in
 the third, so 768 MB is the edge, not a comfortable setting. 640 MB never gets there even
 with a 15-minute allowance — the frame trace shows a reboot cycle, not a slow boot.
+
+**The ≤ 500 MiB host budget is met.** 4.4 at 384 MB gives 426 MB of host RSS (74 MB under
+the ceiling) and is the fastest 4.4 setting measured — 59.3 s to the launcher, faster than
+512 MB (104.6 s) or 1024 MB (119.2 s). Below it: 256 MB works at 72.9 s / 298 MB; 192 MB
+still boots but takes 205.7 s; 160 MB does not reach the launcher. On TCG, the same 384 MB
+config reaches the launcher in 391.5 s with 688 MB RSS (6.6× slower, 1 run).
 
 **Read the numbers honestly.** "First frame" is *not* "usable desktop". RSS is
 the **host** working set of the QEMU process, not guest memory — WHPX uses *more*
@@ -333,8 +343,9 @@ installed and no disk was touched. Full test: [`docs/kvm-test-ubuntu.md`](docs/k
 
 Read it as: **the hardware was never the limit.** The same CPU that cannot get
 Android 9.0 to its boot menu in 70 minutes under Windows TCG reaches it in 45
-seconds under Linux KVM. The 500 MiB host budget is therefore a property of
-TCG, not a ceiling on what this machine can do.
+seconds under Linux KVM. Under TCG the 500 MiB host budget was out of reach;
+with WHPX and 4.4 at 384 MB it is met (426 MB host RSS, 59.3 s to the launcher —
+see [Results](#results)).
 
 > The `-m 768` and `-m 896` KVM runs reached the wizard and hung exactly like
 > `-m 1024`, so they do **not** establish a lower memory bound — that hang is a

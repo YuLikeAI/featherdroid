@@ -64,9 +64,9 @@ static PROFILES: [Profile; 6] = [
     Profile {
         id: "android44",
         name: "Android 4.4 (measured)",
-        description: "Best measured config for Android-x86 4.4: 1 vCPU, 512 MiB, WHPX. 104.6 s to launcher, 554 MB host RSS.",
+        description: "Best measured config for Android-x86 4.4: 1 vCPU, 384 MiB, WHPX. 59.3 s to launcher, 426 MB host RSS — inside the 500 MiB budget.",
         guest: "android4.4",
-        memory_mb: 512,
+        memory_mb: 384,
         cpus: 1,
         width: 800,
         height: 600,
