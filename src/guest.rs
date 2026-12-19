@@ -101,9 +101,17 @@ pub fn issues(cfg: &Config) -> Vec<(bool, String)> {
             false,
             format!(
                 "Android 9.0 never reached the launcher below 768 MB at {} MB. At 640 MB it \
-                 reboot-loops rather than booting slowly (15-minute run).",
+                 reboot-loops rather than booting slowly (15-minute run); at 704 MB it drops to \
+                 a console shell. Minimum measured working config: 768 MB, reliable: 1024 MB.",
                 cfg.memory_mb
             ),
+        )),
+        Android::V90 if cfg.memory_mb == 768 => out.push((
+            false,
+            "Android 9.0 at 768 MB is the edge: 2 of 3 measured runs reached the launcher \
+             (69.0 and 77.9 s), the third stalled on the boot logo for 300 s. 1024 MB was \
+             3 of 3 (61.4 s)."
+                .to_string(),
         )),
         _ => {}
     }
@@ -184,5 +192,14 @@ mod tests {
     fn android9_on_one_vcpu_warns() {
         let issues = issues(&cfg("C:/i/android9.qcow2", 1, 1024, Accel::Whpx));
         assert!(!issues.is_empty());
+    }
+
+    #[test]
+    fn android9_768_is_the_edge_and_1024_is_clean() {
+        let edge = issues(&cfg("C:/i/android9.qcow2", 2, 768, Accel::Whpx));
+        assert!(edge.iter().any(|(fatal, m)| !*fatal && m.contains("edge")));
+        assert!(!edge.iter().any(|(fatal, _)| *fatal));
+        let ok = issues(&cfg("C:/i/android9.qcow2", 2, 1024, Accel::Whpx));
+        assert!(ok.is_empty(), "1024 MB / 2 vCPU should raise nothing: {ok:?}");
     }
 }

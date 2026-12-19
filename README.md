@@ -169,6 +169,11 @@ the ceiling) and is the fastest 4.4 setting measured — 59.3 s to the launcher,
 still boots but takes 205.7 s; 160 MB does not reach the launcher. On TCG, the same 384 MB
 config reaches the launcher in 391.5 s with 688 MB RSS (6.6× slower, 1 run).
 
+For Android 9.0 the floor is **768 MB** — and it is the edge, not comfort: at 736 MB only the
+"Tablet is starting…" launcher splash appears (294.9 s, no home screen), at 704 MB the system
+drops to `console:/ #`, at 672 MB it freezes on the logo. The 500 MiB budget is **not reachable
+for 9.0** on this host: the minimum working 768 MB already costs 815 MB host RSS.
+
 **Read the numbers honestly.** "First frame" is *not* "usable desktop". RSS is
 the **host** working set of the QEMU process, not guest memory — WHPX uses *more*
 host RAM, not less, because the hypervisor keeps its own structures. The 4.4 and
